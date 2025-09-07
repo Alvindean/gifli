@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Gift Box Demo - Gifli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+        }
+
+        .gift-box-container {
+            position: relative;
+            display: inline-block;
+            margin: 2rem;
+        }
+
+        .gift-box {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            cursor: pointer;
+            perspective: 1000px;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.05);
+        }
+
+        .gift-box-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-in-out;
+        }
+
+        .gift-box.spinning .gift-box-inner {
+            animation: spin 3s linear infinite;
+        }
+
+        .gift-face {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            border: 3px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .gift-face .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .face-1 {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            transform: rotateY(0deg) translateZ(75px);
+        }
+
+        .face-2 {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            transform: rotateY(60deg) translateZ(75px);
+        }
+
+        .face-3 {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            transform: rotateY(120deg) translateZ(75px);
+        }
+
+        .face-4 {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            transform: rotateY(180deg) translateZ(75px);
+        }
+
+        .face-5 {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            transform: rotateY(240deg) translateZ(75px);
+        }
+
+        .face-6 {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            transform: rotateY(300deg) translateZ(75px);
+        }
+
+        .glow {
+            position: absolute;
+            inset: -20px;
+            background: linear-gradient(135deg, rgba(255,107,157,0.3), rgba(116,75,162,0.3));
+            border-radius: 20px;
+            filter: blur(20px);
+            z-index: -1;
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.8);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .contact-form {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.3);
+            transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .contact-form.open {
+            right: 0;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-content {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @keyframes spin {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            100% { opacity: 0.8; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .contact-form {
+                width: 100vw;
+                right: -100vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="hero-title">GIFLI</h1>
+        <p class="hero-subtitle">AI-Powered Gift Discovery Platform</p>
+        
+        <div class="gift-box-container">
+            <div class="gift-box spinning" id="giftBox">
+                <div class="glow"></div>
+                <div class="gift-box-inner" id="giftBoxInner">
+                    <div class="gift-face face-1">
+                        <div class="emoji">🎂</div>
+                        <div>Birthday</div>
+                    </div>
+                    <div class="gift-face face-2">
+                        <div class="emoji">💕</div>
+                        <div>Anniversary</div>
+                    </div>
+                    <div class="gift-face face-3">
+                        <div class="emoji">💒</div>
+                        <div>Wedding</div>
+                    </div>
+                    <div class="gift-face face-4">
+                        <div class="emoji">🎄</div>
+                        <div>Christmas</div>
+                    </div>
+                    <div class="gift-face face-5">
+                        <div class="emoji">🎓</div>
+                        <div>Graduation</div>
+                    </div>
+                    <div class="gift-face face-6">
+                        <div class="emoji">👶</div>
+                        <div>Baby Shower</div>
+                    </div>
+                </div>
+                <div class="click-hint">Click for gifts!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backdrop -->
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- Contact Form -->
+    <div class="contact-form" id="contactForm">
+        <div class="form-header">
+            <h2>Contact Us</h2>
+            <button class="close-btn" id="closeBtn">&times;</button>
+        </div>
+        <div class="form-content">
+            <form id="contactFormElement">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone">
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="4" required placeholder="Tell us how we can help you..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+            
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e1e5e9;">
+                <h3 style="margin-bottom: 1rem; color: #333;">Other Ways to Reach Us</h3>
+                <p style="margin-bottom: 0.5rem; color: #666;">📧 support@gifli.com</p>
+                <p style="color: #666;">📞 +1 (555) 123-4567</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const giftBox = document.getElementById('giftBox');
+        const contactForm = document.getElementById('contactForm');
+        const backdrop = document.getElementById('backdrop');
+        const closeBtn = document.getElementById('closeBtn');
+        const contactFormElement = document.getElementById('contactFormElement');
+
+        let isAnimating = false;
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `confetti-fall ${2 + Math.random() * 2}s linear forwards`;
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4000);
+            }
+        }
+
+        function openContactForm() {
+            contactForm.classList.add('open');
+            backdrop.classList.add('open');
+        }
+
+        function closeContactForm() {
+            contactForm.classList.remove('open');
+            backdrop.classList.remove('open');
+            giftBox.classList.add('spinning');
+        }
+
+        giftBox.addEventListener('click', () => {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            giftBox.classList.remove('spinning');
+            
+            // Create confetti immediately
+            createConfetti();
+            
+            // Open contact form after 1.5 seconds
+            setTimeout(() => {
+                openContactForm();
+                isAnimating = false;
+            }, 1500);
+        });
+
+        closeBtn.addEventListener('click', closeContactForm);
+        backdrop.addEventListener('click', closeContactForm);
+
+        contactFormElement.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(contactFormElement);
+            const data = Object.fromEntries(formData);
+            
+            alert('Thank you for your message! We\'ll get back to you soon.');
+            console.log('Form submitted:', data);
+            
+            // Reset form and close
+            contactFormElement.reset();
+            closeContactForm();
+        });
+
+        // Prevent form from closing when clicking inside it
+        contactForm.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    </script>
+</body>
+</html>
